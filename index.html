@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hanashiro Test Leaflet</title>
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+          crossorigin="" />
+    <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/gh/gokertanrisever/leaflet-ruler@master/src/leaflet-ruler.css"
+    integrity="sha384-P9DABSdtEY/XDbEInD3q+PlL+BjqPCXGcF8EkhtKSfSTr/dS5PBKa9+/PMkW2xsY"
+    crossorigin="anonymous"/>
+
+    <link rel="stylesheet" href="leaflet.mouseCoordinate-master/dist/leaflet.mousecoordinate.css">
+    <style>
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+        }
+        #map {
+            width: 100%;
+            height: 100vh;
+        }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin=""></script>
+            <script
+    src="https://cdn.jsdelivr.net/gh/gokertanrisever/leaflet-ruler@master/src/leaflet-ruler.js"
+    integrity="sha384-8SqKZR7V8uOetpjjbcNJHvwuHpb074WS0UXjCLhzfJUqYn3B/uWx1WVv5mwRp1mV"
+    crossorigin="anonymous"></script>
+
+    <script src="leaflet.mouseCoordinate-master/dist/leaflet.mousecoordinate.js"></script>
+    <script>
+        // --- Initialize Map ---
+        var map = L.map("map").setView([-7.7578222, 110.3665066], 15);
+
+        // --- Base Map Layers ---
+        var osm = L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            }
+        );
+
+        var Esri_WorldImagery = L.tileLayer(
+            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+            {
+                attribution: "Tiles &copy; Esri &mdash; Source: various providers",
+            }
+        );
+
+        var rupabumiindonesia = L.tileLayer(
+            "https://geoservices.big.go.id/rbi/rest/services/BASEMAP/Rupabumi_Indonesia/MapServer/tile/{z}/{y}/{x}",
+            {
+                attribution: "Badan Informasi Geospasial",
+            }
+        );
+
+        var OpenTopoMap = L.tileLayer(
+            "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+            {
+                maxZoom: 17,
+                attribution: 'Map data: &copy; OpenStreetMap contributors, SRTM | Map style: &copy; OpenTopoMap (CC-BY-SA)',
+            }
+        );
+
+        // Set default base map
+        OpenTopoMap.addTo(map);
+
+        // --- Overlay Layers ---
+        var marker1 = L.marker([-7.7524564, 110.3598601])
+            .bindPopup("Wildan Chan");
+
+        var marker2 = L.marker([-7.7587338, 110.3725523])
+            .bindPopup("My Stupid Goon Cave");
+
+        var circle = L.circle([-7.7820195, 110.4012787], {
+            color: "red",
+            opacity: 1,
+            fillColor: "#f03",
+            fillOpacity: 0.5,
+            radius: 5000,
+        }).bindPopup("<b>Hallo</b><br>Ini adalah popup circle", {
+            sticky: true,
+        }).bindTooltip("Ini adalah tooltip circle");
+
+        var vertexPolyline = [
+            [-7.7820195, 110.4013377],
+            [-7.7828354, 110.3611422],
+            [-7.7497110, 110.3619146],
+        ];
+
+        var polyline = L.polyline(vertexPolyline, {
+            color: "red",
+            weight: 3,
+            opacity: 1,
+        }).bindPopup("<b>Hallo</b><br>Ini adalah popup polyline")
+          .bindTooltip("Ini adalah tooltip polyline");
+
+        // Add overlays to map
+        marker1.addTo(map).openPopup();
+        marker2.addTo(map).openPopup();
+        circle.addTo(map).openPopup();
+        polyline.addTo(map).openPopup();
+
+        // --- Layer Controls ---
+        var baseMaps = {
+            "OpenStreetMap": osm,
+            "Esri World Imagery": Esri_WorldImagery,
+            "Rupa Bumi Indonesia": rupabumiindonesia,
+        };
+
+        var overlayMaps = {
+            "Wildan Chan": marker1,
+            "My Stupid Goon Cave": marker2,
+            "Circle": circle,
+            "Polyline": polyline,
+        };
+
+        L.control.layers(baseMaps, overlayMaps).addTo(map);   
+
+        // --- Geolocation ---
+        function onLocationFound(e) {
+            var radius = e.accuracy / 2;
+            L.marker(e.latlng)
+                .addTo(map)
+                .bindPopup("Anda berada dalam radius " + radius + " meter dari titik ini")
+                .openPopup();
+            L.circle(e.latlng, radius).addTo(map);
+        }
+        function onLocationError(e) {
+            alert(e.message);
+        }
+        map.on("locationfound", onLocationFound);
+        map.on("locationerror", onLocationError);
+
+        map.locate({setView: true, maxZoom: 16});
+
+        // --- Scale Control ---
+        L.control.scale({imperial: false, position: "bottomright"}).addTo(map);
+
+        L.control.ruler().addTo(map);
+
+        L.control.mouseCoordinate({utm:true,utmref:true}).addTo(map);
+
+    </script>
+</body>
+</html>
